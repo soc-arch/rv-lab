@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "name": "saed32rvt",
+  "title": "Synopsys SAED32 educational kit, regular-Vt standard cells",
+  "notice": "Educational use under the Synopsys University Program. The kit is installed on the lab server and is not part of this repository.",
+  "root_env": "SAED32_DIR",
+  "root_default": "/data/pdk/SAED32_EDK",
+  "db_dir": "lib/stdcell_rvt/db_nldm",
+  "liberty_dir": "lib/stdcell_rvt/liberty",
+  "slow": {"library": "saed32rvt_ss0p95v125c", "condition": "ss0p95v125c", "meaning": "slow-slow transistors, 0.95 V, 125 C: setup checks"},
+  "fast": {"library": "saed32rvt_ff1p16vn40c", "condition": "ff1p16vn40c", "meaning": "fast-fast transistors, 1.16 V, -40 C: hold checks"},
+  "power": {"library": "saed32rvt_ss0p95v125c", "condition": "ss0p95v125c"},
+  "nand2_cell": "NAND2X1_RVT",
+  "load_pin": "INVX1_RVT/A",
+  "driving_cell": "INVX1_RVT",
+  "clock_gating_cell": "CGLPPRX2_RVT",
+  "dont_use": ["RDFF*", "RSDFF*", "AODFF*", "AOBUF*", "AOINV*", "ISOL*", "PMT*", "NMT*",
+               "PG*", "TNBUFF*", "BSLE*", "BUSKP*", "SDFF*", "DCAP*", "ANTENNA*",
+               "DHFILL*", "SHFILL*", "CLOAD*", "LNAND*"]
+}

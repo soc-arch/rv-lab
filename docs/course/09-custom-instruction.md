@@ -380,6 +380,9 @@ longest path under a tight clock). Read them and answer: if the clock period gre
 by the reported fraction, would XDOT4 still pay off for this kernel? For a program
 that never uses XDOT4?
 
+[Lab 11](11-synthesis.md) lets you synthesize your own Lab 09 CPU on the lab server
+and measure this cost yourself.
+
 ## Checkpoint
 
 - Explain why the unmodified CPU's trap in step 3 is correct behavior.

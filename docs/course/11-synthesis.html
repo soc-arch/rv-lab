@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 11 — Logic synthesis and the checks after it · RV Lab</title>
+<style>
+:root{color-scheme:light;--ink:#203046;--muted:#59687a;--line:#dbe3eb;--blue:#17659a;--paper:#fff;--background:#f5f7fa;--accent:#e8f2fa;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--ink);line-height:1.7}a{color:var(--blue);text-underline-offset:.18em}a:hover{color:#0b466f}a:focus-visible,button:focus-visible{outline:3px solid #d78917;outline-offset:3px}button{font:inherit}.skip{position:absolute;left:1rem;top:-5rem}.skip:focus{top:.5rem;background:white;padding:.5rem;z-index:3}.topbar{padding:1rem clamp(1rem,4vw,3rem);background:#17354b;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}.brand{color:white;text-decoration:none;font-size:1.1rem;font-weight:750;letter-spacing:.03em}.brand:hover{color:#d9eefc}.tagline{color:#cadce8;font-size:.88rem}.tools{display:flex;gap:1.2rem;flex-wrap:wrap}.tools a{color:#dfedf7;font-size:.9rem}.layout{max-width:1500px;margin:auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:2.3rem;padding:2rem}.sidebar{align-self:start;position:sticky;top:1.3rem;max-height:calc(100vh - 2.6rem);overflow:auto}.sidebar h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin:0 0 .6rem .65rem}.lesson-nav{display:grid;gap:.3rem}.lesson-nav a{padding:.6rem .7rem;border-radius:.45rem;color:#40536b;font-size:.9rem;text-decoration:none;line-height:1.45}.lesson-nav a:hover{background:#e8edf3}.lesson-nav a[aria-current=page]{background:var(--accent);color:#105783;box-shadow:inset 3px 0 #2382ba;font-weight:650}.section-nav{display:grid;gap:.25rem;margin-top:1.8rem;border-top:1px solid var(--line);padding-top:1rem}.section-nav:empty{display:none}.section-nav a{font-size:.81rem;text-decoration:none;color:var(--muted);line-height:1.5;padding:.2rem .65rem}.section-nav a.level-3{padding-left:1.4rem}.content{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:.8rem;padding:clamp(1.2rem,3.5vw,3.4rem);box-shadow:0 4px 15px #17354b04}article{max-width:940px;margin:auto}h1,h2,h3,h4{line-height:1.25;scroll-margin-top:1.2rem}h1{font-size:clamp(1.7rem,3.3vw,2.65rem);letter-spacing:-.035em;margin:.1rem 0 1.25rem}h2{font-size:1.45rem;margin:2.5rem 0 .9rem;padding-top:.3rem}h3{font-size:1.12rem;margin:1.65rem 0 .65rem}p{margin:.8rem 0 1rem}ul,ol{padding-left:1.5rem}li{padding-left:.15rem;margin:.35rem 0}li p{margin:.3rem 0}li>.code-block{margin:.9rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.87em;background:#eff3f7;border-radius:.25rem;padding:.13rem .3rem;overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;padding:1rem 1.15rem;font-size:.88rem;line-height:1.6;tab-size:4;max-width:100%}pre code{background:transparent;padding:0;color:#e6eff7;font-size:inherit;overflow-wrap:normal}.code-block{margin:1.1rem 0 1.4rem;border-radius:.55rem;overflow:hidden;background:#142c40;max-width:100%}.code-toolbar{display:flex;justify-content:space-between;align-items:center;padding:.35rem .7rem .35rem 1rem;background:#203c52;color:#c9dce9;font-size:.75rem;min-height:2rem}.copy-code{border:1px solid #607a8e;border-radius:.25rem;background:none;color:#e6eff7;padding:.06rem .55rem;cursor:pointer;font-size:.73rem}.copy-code:hover{background:#31536d}article>pre{background:#142c40;color:#e6eff7;border-radius:.55rem}.table-scroll{overflow-x:auto;margin:1.2rem 0;max-width:100%;border:1px solid var(--line);border-radius:.45rem}table{border-collapse:collapse;min-width:100%;font-size:.9rem}th{text-align:left;background:#edf3f8;font-weight:650}th,td{padding:.65rem .8rem;vertical-align:top;border-bottom:1px solid var(--line);min-width:110px}tr:last-child td{border-bottom:0}blockquote{margin:1.25rem 0;padding:.5rem 1.2rem;border-left:4px solid #73a6c6;background:#f0f6fa;color:#36536b}blockquote p{margin:.5rem 0}img{max-width:100%;height:auto}hr{margin:2rem 0;border:0;border-top:1px solid var(--line)}.unavailable{color:var(--muted)}.unavailable small{font-size:.75em}.pager{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:3rem;padding-top:1.5rem}.pager a{flex:1;border:1px solid var(--line);border-radius:.45rem;padding:.8rem 1rem;text-decoration:none;font-size:.9rem}.pager a:hover{background:var(--accent)}.pager small{display:block;color:var(--muted);font-size:.75rem}.source-note{margin-top:2rem;font-size:.72rem;color:var(--muted);overflow-wrap:anywhere}.source-note code{font-size:1em}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:1rem;gap:1rem}.sidebar{position:static;max-height:none}.lesson-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem}.section-nav{display:none}.sidebar h2{margin-top:.3rem}.content{padding:1.25rem}.tagline{display:none}.pager{flex-wrap:wrap}.pager a{flex-basis:200px}}
+@media(max-width:440px){.layout{padding:.65rem}.lesson-nav a{font-size:.78rem;padding:.45rem .55rem}.content{padding:1rem}.topbar{padding:.85rem 1rem}.tools{gap:.9rem}.tools a{font-size:.8rem}h1{font-size:1.7rem}th,td{padding:.55rem}pre{font-size:.76rem}.table-scroll{font-size:.8rem}}
+@media print{body{background:white}.topbar,.sidebar,.pager,.copy-code{display:none}.layout{display:block;padding:0}.content{border:0;box-shadow:none;padding:0}pre,pre code{white-space:pre-wrap;color:#172e43}.code-block,.code-toolbar{background:#edf2f5;color:#172e43}a{color:inherit}h2,h3{break-after:avoid}.code-block,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header class="topbar"><a class="brand" href="index.html">RV LAB <span class="tagline">/ C → instructions → RTL</span></a><nav class="tools" aria-label="Experiment results"><a href="https://github.com/soc-arch/rv-lab">GitHub</a></nav></header>
+<div class="layout">
+<aside class="sidebar"><h2>Course guide</h2><nav class="lesson-nav" aria-label="Course lessons"><a href="index.html">RV Lab practical exercises</a>
+<a href="01-setup.html">Lab 01 — Setup and baseline</a>
+<a href="02-first-main.html">Lab 02 — Your first main</a>
+<a href="03-debugging.html">Lab 03 — Find a wrong result</a>
+<a href="04-cycle-viewer.html">Lab 04 — Register and inspect your application</a>
+<a href="05-performance.html">Lab 05 — Measure an improvement</a>
+<a href="06-memory.html">Lab 06 — Change memory timing</a>
+<a href="07-images.html">Lab 07 — Process an image</a>
+<a href="08-project.html">Lab 08 — A reproducible project</a>
+<a href="09-custom-instruction.html">Lab 09 — Add a custom instruction</a>
+<a href="10-coprocessor.html">Lab 10 — Extend the CPU through a coprocessor interface</a>
+<a href="11-synthesis.html" aria-current="page">Lab 11 — Logic synthesis and the checks after it</a>
+<a href="12-formality.html">Lab 12 — Prove the netlist equals the RTL (Formality)</a>
+<a href="13-power.html">Lab 13 — Gate-level power from simulated activity (VCD and SAIF)</a></nav><nav class="section-nav" aria-label="On this page"><a class="level-2" href="#background-what-synthesis-does-and-how-to-read-its-results">Background: what synthesis does, and how to read its results</a><a class="level-3" href="#s1-from-rtl-to-gates">S1. From RTL to gates</a><a class="level-3" href="#s2-the-standard-cell-library">S2. The standard-cell library</a><a class="level-3" href="#s3-constraints-telling-the-tool-what-fast-enough-means">S3. Constraints: telling the tool what &quot;fast enough&quot; means</a><a class="level-3" href="#s4-static-timing-analysis-paths-arrival-required-slack">S4. Static timing analysis: paths, arrival, required, slack</a><a class="level-3" href="#s5-area-and-gate-equivalents">S5. Area and gate equivalents</a><a class="level-3" href="#s6-latches-how-they-get-in-and-why-they-are-a-problem">S6. Latches: how they get in, and why they are a problem</a><a class="level-3" href="#s7-combinational-loops">S7. Combinational loops</a><a class="level-3" href="#s8-the-other-checks">S8. The other checks</a><a class="level-3" href="#s9-the-flow-in-this-repository">S9. The flow in this repository</a><a class="level-2" href="#procedure">Procedure</a><a class="level-2" href="#0-check-the-tools">0. Check the tools</a><a class="level-2" href="#1-read-the-design-before-you-synthesize-it">1. Read the design before you synthesize it</a><a class="level-2" href="#2-synthesize-at-20-ns">2. Synthesize at 2.0 ns</a><a class="level-2" href="#3-find-the-fastest-clock">3. Find the fastest clock</a><a class="level-2" href="#4-pipeline-it">4. Pipeline it</a><a class="level-2" href="#5-expected-failure-a-latch">5. Expected failure: a latch</a><a class="level-2" href="#6-expected-failure-a-combinational-loop">6. Expected failure: a combinational loop</a><a class="level-2" href="#7-synthesize-a-cpu">7. Synthesize a CPU</a><a class="level-2" href="#checkpoint">Checkpoint</a></nav></aside>
+<main class="content" id="main"><article><h1 id="lab-11-logic-synthesis-and-the-checks-after-it">Lab 11 — Logic synthesis and the checks after it</h1>
+<p><strong>Goal:</strong> Turn RTL into a gate-level netlist with Synopsys Design Compiler, and learn to read what comes out: timing slack, area in gate equivalents, and the checks for latches and combinational loops. <strong>Prerequisite:</strong> Lab 01. Labs 09 and 10 for the last step only. You need an account on the lab server (Voyager): the Synopsys tools and the design kit are installed there and are not part of this repository. <strong>Keep:</strong> The summary table from <code>make synth-report</code>, your fixed latch and loop files, and the answers to the checkpoint.</p>
+<p><strong>Reference:</strong> <a href="references/docs/expected-results.html#lab-11">Expected result</a> · <a href="references/synth/README.html">Flow files</a>. Run the exercise yourself and record your own results.</p>
+<p>Labs 11–13 take one small design from RTL to a power number:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Lab</th><th scope="col">Tool</th><th scope="col">Question</th></tr></thead><tbody><tr><td>11 (this lab)</td><td>Design Compiler (<code>dc_shell</code>)</td><td>What hardware did my RTL become, how big is it, and how fast can it run?</td></tr><tr><td><a href="12-formality.html">12</a></td><td>Formality (<code>fm_shell</code>)</td><td>Is that netlist really the same function as my RTL?</td></tr><tr><td><a href="13-power.html">13</a></td><td>Verilator + PrimePower (<code>pt_shell</code>)</td><td>How much power does it use, given how its signals actually toggle?</td></tr></tbody></table></div>
+<p>All three use the same example design, <code>dot4_mac</code>: the multiply-accumulate datapath of Lab 10&#x27;s coprocessor, as a standalone block. At the end of this lab you also synthesize the lab CPU and your Lab 09/10 CPUs.</p>
+<h2 id="background-what-synthesis-does-and-how-to-read-its-results">Background: what synthesis does, and how to read its results</h2>
+<p>Read this section first. The procedure refers back to it by number (S1–S9).</p>
+<h3 id="s1-from-rtl-to-gates">S1. From RTL to gates</h3>
+<p>Logic synthesis translates RTL into a netlist of <em>standard cells</em>: small, fixed gates (NAND2, a full adder, a D flip-flop) that a foundry has designed, measured and described in a library. Design Compiler (DC) does it in three stages:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code> RTL (.sv) --analyze/elaborate--&gt; generic netlist (GTECH) --compile--&gt; mapped netlist (.v)
+           parse, infer registers   technology-independent   cells from the library,
+           and operators            gates and operators      optimized for the constraints</code></pre></div>
+<ol><li><p><strong>Elaborate.</strong> DC reads the RTL and decides which signals are registers. For every <code>always</code> block it prints an <em>Inferred memory devices</em> table: name, width, type (<code>Flip-flop</code> or <code>Latch</code>) and reset. Arithmetic operators (<code>*</code>, <code>+</code>) stay as operators for now.</p></li><li><p><strong>Map and optimize.</strong> DC picks a cell for every piece of logic. Datapath operators get an architecture from the DesignWare library (for example a Booth multiplier and a carry-save adder tree). It then resizes cells, restructures logic and buffers long nets until the timing constraints are met, or until it cannot improve further.</p></li><li><p><strong>Write.</strong> The result is a structural Verilog netlist: cell instances and wires, nothing else.</p></li></ol>
+<p>This is <em>logical</em> synthesis. There is no placement and no real wiring yet: wire delay comes from a statistical wire-load model, and the clock arrives everywhere at the same instant (an <em>ideal</em> clock). Place-and-route comes later and changes the numbers. Treat every result in these labs as an estimate for comparing design choices, not as sign-off.</p>
+<h3 id="s2-the-standard-cell-library">S2. The standard-cell library</h3>
+<p>The lab uses the <strong>SAED32</strong> educational design kit from the Synopsys University Program, regular-threshold (RVT) cells. A library describes each cell in a Liberty file (<code>.lib</code>, compiled to <code>.db</code> for the tools):</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">What</th><th scope="col">Example for <code>NAND2X1_RVT</code></th><th scope="col">Used for</th></tr></thead><tbody><tr><td>Function</td><td><code>Y = (A1*A2)&#x27;</code></td><td>Mapping, and the simulation models in Lab 13</td></tr><tr><td>Area</td><td>2.54144 μm²</td><td>Area reports and gate equivalents</td></tr><tr><td>Timing tables</td><td>Delay and output transition vs. input transition and output load</td><td>Static timing analysis</td></tr><tr><td>Power tables</td><td>Internal energy per transition, leakage per input state</td><td>Power analysis (Lab 13)</td></tr></tbody></table></div>
+<p>The same cells behave differently with process, voltage and temperature (PVT). A library is characterized at one <em>corner</em>. This flow uses two:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Corner</th><th scope="col">Library</th><th scope="col">Used for</th></tr></thead><tbody><tr><td>Slow-slow, 0.95 V, 125 °C</td><td><code>saed32rvt_ss0p95v125c</code></td><td>Setup checks: is the logic fast enough?</td></tr><tr><td>Fast-fast, 1.16 V, −40 °C</td><td><code>saed32rvt_ff1p16vn40c</code></td><td>Hold checks: is any path too fast?</td></tr></tbody></table></div>
+<p>The kit also has cells this flow must not use: state-retention flip-flops, isolation cells, power switches and always-on buffers (they need a power-intent UPF flow), scan flip-flops (they need a DFT flow), tri-state buffers, and fillers. <code>synth/kits/saed32.json</code> lists them; DC gets them as <code>set_dont_use</code>.</p>
+<h3 id="s3-constraints-telling-the-tool-what-fast-enough-means">S3. Constraints: telling the tool what &quot;fast enough&quot; means</h3>
+<p>Without constraints, DC has no reason to make anything fast. The constraints in <code>synth/scripts/dc/3_constraints.tcl</code> describe the block&#x27;s environment:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Constraint</th><th scope="col">Value in this flow</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>create_clock</code></td><td><code>PERIOD</code> (2.0 ns by default)</td><td>The clock period every register-to-register path must fit in</td></tr><tr><td>Setup uncertainty</td><td>5 % of the period</td><td>Margin for clock jitter and the skew that clock-tree synthesis will add later</td></tr><tr><td>Hold uncertainty</td><td>0.05 ns</td><td>Margin for the same effects on hold checks</td></tr><tr><td>Input delay (max)</td><td>30 % of the period</td><td>Logic outside the block uses 30 % of the cycle before a signal reaches our input port</td></tr><tr><td>Input delay (min)</td><td>0.1 ns</td><td>The earliest an input can change: the clock-to-Q of the flip-flop that drives it</td></tr><tr><td>Output delay (max)</td><td>30 % of the period</td><td>Logic after our output port needs 30 % of the cycle</td></tr><tr><td>Driving cell, load</td><td><code>INVX1_RVT</code>, 4 inverter inputs</td><td>What drives our inputs and what our outputs drive</td></tr><tr><td><code>set_false_path -from rst_n</code></td><td>—</td><td>The asynchronous reset is not timed here; it is synchronized outside</td></tr></tbody></table></div>
+<p>The 30 % budgets are a common starting assumption when the surrounding logic is not known. They matter: a path that goes from an input port straight to an output port gets only 40 % of the period.</p>
+<h3 id="s4-static-timing-analysis-paths-arrival-required-slack">S4. Static timing analysis: paths, arrival, required, slack</h3>
+<p>DC checks timing statically: it does not simulate. It breaks the design into <em>timing paths</em>. Each starts at a clock pin of a register or at an input port, and ends at a register&#x27;s data pin or at an output port. For every path it adds up the cell and wire delays to get the <strong>arrival time</strong>, and compares it with the <strong>required time</strong>:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code>Setup (max delay), at the slow corner — data must arrive before the next edge:
+    required = period − setup time of the capturing flip-flop − setup uncertainty
+    slack    = required − arrival                     (negative = violation)
+
+Hold (min delay), at the fast corner — data must not change too soon after the same edge:
+    required = hold time of the capturing flip-flop + hold uncertainty
+    slack    = arrival − required                     (negative = violation)</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Term</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><strong>WNS</strong> (worst negative slack)</td><td>The smallest slack of any path. Here it is reported even when positive.</td></tr><tr><td><strong>TNS</strong> (total negative slack)</td><td>Sum of the negative slacks of all failing endpoints: how much work remains</td></tr><tr><td>Violating endpoints</td><td>How many registers or outputs fail</td></tr></tbody></table></div>
+<p>A setup violation means the clock must be slower (or the logic faster). A hold violation does not depend on the clock period at all. Before clock-tree synthesis it is usually fixed later by adding delay, so in this lab hold slack is only observed. The period a design could run at is roughly <code>PERIOD − WNS</code>. Synthesis works harder when the constraint is tighter, so confirm it by synthesizing again at that period.</p>
+<p>How to read one path of <code>reports/timing_setup.rpt</code> (the worst path of <code>dot4_mac</code> at 2.0 ns; <code>...</code> marks rows left out here):</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code>  Startpoint: a0_reg[31] (rising edge-triggered flip-flop clocked by clk)
+  Endpoint: acc_reg[16]
+            (rising edge-triggered flip-flop clocked by clk)
+  Point                        Fanout       Cap     Trans      Incr       Path
+  -------------------------------------------------------------------------------
+  clock clk (rise edge)                                        0.00       0.00
+  clock network delay (ideal)                                  0.00       0.00
+  a0_reg[31]/CLK (DFFARX1_RVT)                       0.10      0.00       0.00 r
+  a0_reg[31]/QN (DFFARX1_RVT)                        0.08      0.19       0.19 r   &lt;- clock to output
+  n1414 (net)                    9         5.64                0.00       0.19 r   &lt;- net: fanout, load
+  U210/A1 (OR2X1_RVT)                                0.08      0.00       0.19 r
+  U210/Y (OR2X1_RVT)                                 0.04      0.08       0.27 r
+  ...
+  U294/S (FADDX1_RVT)                                0.04      0.15       0.53 f   &lt;- full adders: multiplier
+  ...                                                                                  and adder tree
+  U705/Y (AO21X2_RVT)                                0.08      0.13       1.59 r
+  n1133 (net)                   19        11.68                0.00       1.59 r   &lt;- large fanout
+  ...
+  acc_reg[16]/D (DFFARX1_RVT)                        0.03      0.00       1.85 r
+  data arrival time                                                       1.85
+
+  clock clk (rise edge)                                        2.00       2.00
+  clock network delay (ideal)                                  0.00       2.00
+  clock uncertainty                                           -0.10       1.90
+  acc_reg[16]/CLK (DFFARX1_RVT)                                0.00       1.90 r
+  library setup time                                          -0.05       1.85
+  data required time                                                      1.85
+  -------------------------------------------------------------------------------
+  data required time                                                      1.85
+  data arrival time                                                      -1.85
+  -------------------------------------------------------------------------------
+  slack (MET)                                                             0.00</code></pre></div>
+<p>Every pin line is one cell input or output. <code>Incr</code> is the delay it adds (ns) and <code>Path</code> the running total. The <code>r</code>/<code>f</code> marks a rising or falling transition. <code>Trans</code> is the transition time at the pin (ns). A net line gives its fanout and its load in fF (<code>Cap</code>). The flow asks for these columns because a slow transition or a heavily loaded net explains many slow cells. The slack is exactly 0.00: DC made the design no faster than it had to.</p>
+<h3 id="s5-area-and-gate-equivalents">S5. Area and gate equivalents</h3>
+<p>The area report adds up the <code>area</code> of every cell, in μm². That number only means something within one library. To compare designs across processes, divide by the area of the smallest two-input NAND gate: the result is in <strong>gate equivalents</strong> (GE). In this kit <code>NAND2X1_RVT</code> = 2.54144 μm², so 1 kGE ≈ 2,541 μm². The report also splits the area into combinational and sequential (non-combinational) cells, and into buffers and inverters. <code>reports/area_hier.rpt</code> gives it per module of the RTL hierarchy, which is how you find out what a feature costs.</p>
+<h3 id="s6-latches-how-they-get-in-and-why-they-are-a-problem">S6. Latches: how they get in, and why they are a problem</h3>
+<p>A flip-flop changes only at a clock edge. A <strong>latch</strong> is transparent: while its enable is active, its output follows its input. In RTL a latch appears when a combinational block does not assign a signal on every path:</p>
+<div class="code-block"><div class="code-toolbar"><span>systemverilog</span><button type="button" class="copy-code">Copy</button></div><pre><code>always_comb begin
+    if (c1)      acc_next = &#x27;0;
+    else if (v1) acc_next = acc + sum;
+    // no else: when c1 = v1 = 0, acc_next must keep its old value -&gt; latch
+end</code></pre></div>
+<p><code>always_comb</code> states the intent, but it does not prevent the latch: tools only warn. In a flip-flop design a latch is almost always a bug. Its timing depends on its enable signal, which static timing analysis handles only with special rules (time borrowing). Its enable is ordinary logic, so it can glitch. It also complicates test insertion. The flow counts latches twice: in the generic design (<code>all_registers -level_sensitive</code> after elaborate, <code>reports/rtl.latches.rpt</code>) and in the mapped netlist (<code>reports/latches.rpt</code>). The <em>Inferred memory devices</em> table in <code>dc.log</code> shows the line number.</p>
+<h3 id="s7-combinational-loops">S7. Combinational loops</h3>
+<p>A <strong>combinational loop</strong> is a path from a gate&#x27;s output back to its own input with no register in between. It is either an oscillator or a hidden memory element. Neither belongs in synchronous logic. A typical cause is one wrong signal name:</p>
+<div class="code-block"><div class="code-toolbar"><span>systemverilog</span><button type="button" class="copy-code">Copy</button></div><pre><code>assign acc_next = c1 ? &#x27;0 : acc_sum;
+assign acc_sum  = v1 ? acc_next + sum : acc;   // acc_next instead of acc</code></pre></div>
+<p>Static timing analysis cannot time a cycle, so DC <em>breaks</em> it by disabling a timing arc of one cell in the loop (warning OPT-314, flag <code>l</code> or <code>L</code> in <code>report_disable_timing</code>). Every path through that arc then disappears from the timing reports, so <strong>the timing numbers of a design with a loop are wrong, and usually look too good</strong>. The flow reports loop paths before compile (<code>reports/rtl.loops.rpt</code>) and after (<code>reports/loops.rpt</code>), and the disabled arcs (<code>reports/disabled_arcs.rpt</code>).</p>
+<h3 id="s8-the-other-checks">S8. The other checks</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Report</th><th scope="col">What to look for</th></tr></thead><tbody><tr><td><code>rtl.check_design.rpt</code>, <code>check_design.rpt</code></td><td>Unconnected or multiply driven nets, inputs with no load, cells that drive nothing. Some warnings are harmless (an unused generic cell before compile); read them anyway.</td></tr><tr><td><code>rtl.check_timing.rpt</code>, <code>check_timing.rpt</code></td><td>Unconstrained endpoints (a register no clock reaches), inputs without input delay, loops</td></tr><tr><td><code>violators.rpt</code></td><td>Every constraint that is not met: setup, hold, max transition, max capacitance</td></tr><tr><td><code>qor.rpt</code></td><td>One-page quality summary: path groups, levels of logic, cell counts, run time</td></tr><tr><td><code>reference.rpt</code></td><td>Which cells were used, how many, and their total area</td></tr><tr><td><code>power_dc.rpt</code></td><td>DC&#x27;s own power guess with default switching activity (Lab 13 does better)</td></tr></tbody></table></div>
+<h3 id="s9-the-flow-in-this-repository">S9. The flow in this repository</h3>
+<p><code>make synth</code> runs <code>synth/flow.py</code>, which writes the run&#x27;s settings to <code>build/synth/&lt;run&gt;/dc/config.tcl</code> and runs seven short scripts in <code>synth/scripts/dc/</code>:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Step</th><th scope="col">Script</th><th scope="col">Does</th></tr></thead><tbody><tr><td>1</td><td><code>1_setup.tcl</code></td><td>Libraries, <code>dont_use</code>, opens the SVF guidance file for Lab 12</td></tr><tr><td>2</td><td><code>2_read.tcl</code></td><td><code>analyze</code>, <code>elaborate</code>, <code>link</code></td></tr><tr><td>3</td><td><code>3_constraints.tcl</code></td><td>Operating conditions, clock, input/output budgets (S3)</td></tr><tr><td>4</td><td><code>4_check_rtl.tcl</code></td><td>check_design, latches and loops on the generic design</td></tr><tr><td>5</td><td><code>5_compile.tcl</code></td><td><code>compile_ultra</code> (optionally with clock gating, Lab 13)</td></tr><tr><td>6</td><td><code>6_report.tcl</code></td><td>All reports and <code>reports/summary.txt</code></td></tr><tr><td>7</td><td><code>7_write.tcl</code></td><td>Netlist <code>results/design.v</code>, <code>design.sdc</code>, <code>design.ddc</code>, <code>design.svf</code></td></tr></tbody></table></div>
+<p>The run name is built from the design, parameters and period, for example <code>build/synth/dot4_mac_2ns</code>. The scripts are meant to be read. To go through them by hand, <code>cd</code> into the run&#x27;s <code>dc</code> directory, start <code>dc_shell</code>, and type <code>source config.tcl</code>, then <code>source $STEPS_DIR/1_setup.tcl</code> and so on.</p>
+<h2 id="procedure">Procedure</h2>
+<h2 id="0-check-the-tools">0. Check the tools</h2>
+<p>On the lab server, in a new terminal:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>cd ~/rv-lab
+git pull
+make eda-doctor</code></pre></div>
+<p>Every line must say <code>ok</code> and the last line <code>All set.</code> If a line says <code>FAIL</code>, ask your TA. Do not copy the tools or the kit to another machine: they are licensed to the course.</p>
+<h2 id="1-read-the-design-before-you-synthesize-it">1. Read the design before you synthesize it</h2>
+<p>Open <code>synth/designs/dot4_mac/dot4_mac.sv</code>. Draw its block diagram: input registers, four 8×8 multipliers, the adder tree, the accumulator. Then predict:</p>
+<ul><li><p>How many flip-flops? (Count the bits of <code>v0</code>, <code>c0</code>, <code>a0</code>, <code>b0</code> and <code>acc</code>.)</p></li><li><p>Which path will be the longest?</p></li><li><p>Should there be any latch?</p></li></ul>
+<h2 id="2-synthesize-at-20-ns">2. Synthesize at 2.0 ns</h2>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth</code></pre></div>
+<p>It takes about a minute. The command prints a summary:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code>== dot4_mac_2ns
+  Top design                     dot4_mac
+  Clock period                   2 ns (500 MHz)
+  Cell area                      3896.8 um^2 = 1.53 kGE (NAND2 = 2.54144 um^2)
+    combinational / sequential   3199.4 / 697.4 um^2
+  Cells / flip-flops / latches   1206 / 98 / 0 (RTL latches 0)
+  Combinational loops            0 path(s) in RTL, 0 in netlist, 0 arc(s) disabled
+  Setup WNS / TNS                0.002 ns / 0.000 ns, 0 violating endpoint(s)
+    period the worst path needs  1.998 ns (re-synthesize to confirm)
+    worst setup path             a0_reg[31]/CLK -&gt; acc_reg[16]/D
+  Hold WNS                       0.060 ns, 0 violating endpoint(s)</code></pre></div>
+<p>Your numbers can differ slightly. Compare the flip-flop count with your prediction. Then find the same facts in the reports under <code>build/synth/dot4_mac_2ns/dc/reports/</code>:</p>
+<ol><li><p>In <code>dc.log</code> (one level up), find the <em>Inferred memory devices</em> table. Which registers did DC infer, with which reset?</p></li><li><p>In <code>timing_setup.rpt</code>, follow the worst path cell by cell. Where does most of the delay go: the multiplier, the adder tree or the accumulator adder?</p></li><li><p>In <code>area.rpt</code>, note combinational, sequential and buffer/inverter area. Why is the sequential area about 7 μm² per flip-flop? (Look up <code>DFFARX1_RVT</code> in <code>reference.rpt</code>.)</p></li><li><p>In <code>timing_hold.rpt</code>, which path has the smallest hold slack, and why is it short?</p></li></ol>
+<h2 id="3-find-the-fastest-clock">3. Find the fastest clock</h2>
+<p>Ask for more than the design can do:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth PERIOD=1.5</code></pre></div>
+<p>WNS becomes negative (about −0.39 ns) with 26 violating endpoints, and DC still writes a netlist. A synthesis run &quot;finishing&quot; does not mean the design meets timing. Now search for the shortest period with WNS ≥ 0: try 1.9, 1.8, …, and compare the runs:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth-report</code></pre></div>
+<p>Record period, area and WNS for each run. Does the area change when the constraint gets tighter? Why?</p>
+<h2 id="4-pipeline-it">4. Pipeline it</h2>
+<p><code>dot4_mac</code> has a parameter that adds a register after the multipliers:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth PARAM=PIPELINE=1 PERIOD=1.5</code></pre></div>
+<p>It meets 1.5 ns (667 MHz). Fill in this table and explain each row:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col"></th><th scope="col"><code>dot4_mac</code> @2.0 ns</th><th scope="col"><code>PIPELINE=1</code> @1.5 ns</th></tr></thead><tbody><tr><td>Area (kGE)</td><td></td><td></td></tr><tr><td>Flip-flops</td><td></td><td></td></tr><tr><td>Latency (cycles from input to <code>acc</code>)</td><td>2</td><td>3</td></tr><tr><td>Operations per second</td><td></td><td></td></tr></tbody></table></div>
+<h2 id="5-expected-failure-a-latch">5. Expected failure: a latch</h2>
+<p><code>synth/designs/dot4_mac/bugs/dot4_mac_latch.sv</code> is the same design with the accumulator written as next-state logic plus a register, and one mistake.</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth DESIGN=dot4_mac_latch</code></pre></div>
+<p>The run ends with <code>CHECK FAILED: 32 latch(es) inferred from RTL, 32 in the netlist</code>. This failure is the intended observation. Find the latches in <code>build/synth/dot4_mac_latch_2ns/dc/reports/rtl.latches.rpt</code> and in the <em>Inferred memory devices</em> table of <code>dc.log</code> (type <code>Latch</code>, with a line number). Explain with S6 why they were inferred.</p>
+<p>Fix it in your own copy and synthesize the copy:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>cp synth/designs/dot4_mac/bugs/dot4_mac_latch.sv student/dot4_mac_latch_fixed.sv
+# edit student/dot4_mac_latch_fixed.sv
+make synth SRC=student/dot4_mac_latch_fixed.sv</code></pre></div>
+<p>The run is called <code>dot4_mac_latch_fixed_2ns</code>. It must report 0 latches and 98 flip-flops.</p>
+<h2 id="6-expected-failure-a-combinational-loop">6. Expected failure: a combinational loop</h2>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth DESIGN=dot4_mac_loop</code></pre></div>
+<p>The run fails with <code>combinational loop: … loop path(s) in the RTL, … in the netlist, 32 timing arc(s) disabled</code>. Now look at its timing summary: WNS is about <strong>+0.7 ns</strong>, much better than the correct design. Explain with S7 why that number is meaningless. Read one loop in <code>reports/loops.rpt</code> (startpoint = endpoint) and one disabled arc in <code>reports/disabled_arcs.rpt</code>. Find the wrong signal name, fix it in <code>student/dot4_mac_loop_fixed.sv</code>, and run <code>make synth SRC=student/dot4_mac_loop_fixed.sv</code> until there is no loop.</p>
+<h2 id="7-synthesize-a-cpu">7. Synthesize a CPU</h2>
+<p>The same flow synthesizes the lab CPU (the <code>teaching_cpu</code> of <code>rtl/</code>, without the memory and the testbench; see <code>synth/designs/cpu/hy_rv_cpu_synth.sv</code>):</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth DESIGN=cpu            # 4.5 ns by default; about 2 minutes</code></pre></div>
+<p>Expect about 21.5 kGE and about 2,100 flip-flops. Open <code>reports/area_hier.rpt</code>. Which modules are largest? Which path is the worst, and where does it end? (Hint: an output port. Remember the 30 % output budget of S3.)</p>
+<p>If you finished Labs 09 and 10, synthesize your own CPUs the same way:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth DESIGN=lab09          # your student/lab09/rtl
+make synth DESIGN=lab10          # your student/lab10/rtl
+make synth-report</code></pre></div>
+<p>Fill in this table and compare it with the speedups you measured in Labs 09 and 10:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">CPU @4.5 ns</th><th scope="col">Area (kGE)</th><th scope="col">Δ area vs. base</th><th scope="col">Flip-flops</th><th scope="col">WNS</th></tr></thead><tbody><tr><td>Base (<code>cpu</code>)</td><td></td><td>—</td><td></td><td></td></tr><tr><td>Lab 09 (XDOT4)</td><td></td><td></td><td></td><td></td></tr><tr><td>Lab 10 (XACC)</td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<h2 id="checkpoint">Checkpoint</h2>
+<ul><li><p>State the clock period, area in kGE and flip-flop count of <code>dot4_mac</code> at 2.0 ns, and the worst setup path.</p></li><li><p>Give the shortest period you found without pipelining, and with it.</p></li><li><p>Explain why a run that finishes with negative WNS still writes a netlist, and what you would do next.</p></li><li><p>Show the line you changed in each bug variant, and explain why the loop variant&#x27;s timing looked better than the correct design&#x27;s.</p></li><li><p>From the CPU table: is XDOT4 or the XACC coprocessor cheaper in area? Combine with your Lab 09/10 speedups into one sentence about cost and benefit.</p></li></ul><nav class="pager" aria-label="Lesson sequence"><a href="10-coprocessor.html"><small>Previous</small>Lab 10 — Extend the CPU through a coprocessor interface</a><a href="12-formality.html"><small>Next</small>Lab 12 — Prove the netlist equals the RTL (Formality)</a></nav><p class="source-note">Source: <code>docs/course/11-synthesis.md</code>. This manual also works offline. Measurements appear only after you run the experiments.</p></article></main>
+</div>
+<script>
+document.querySelectorAll('.copy-code').forEach(button=>button.addEventListener('click',async()=>{
+  const code=button.closest('.code-block').querySelector('code');
+  let copied=false;
+  if(navigator.clipboard&&window.isSecureContext){
+    try{await navigator.clipboard.writeText(code.textContent);copied=true;}catch(_){}
+  }
+  if(!copied){
+    const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
+    try{copied=document.execCommand('copy');}catch(_){}
+    if(copied)selection.removeAllRanges();
+  }
+  button.textContent=copied?'Copied':'Press Ctrl+C';
+  setTimeout(()=>button.textContent='Copy',1800);
+}));
+</script>
+</body>
+</html>

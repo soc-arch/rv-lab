@@ -105,9 +105,17 @@ ifneq ($(XACC_LATENCY),)
 ARGS += --xacc-latency $(XACC_LATENCY)
 endif
 LATENCIES ?= 1,2,4,8
+# Labs 11-13 (RTL to gates; Synopsys tools on the lab server). Only the targets
+# below read these variables.
+DESIGN ?= dot4_mac
+STIMULUS ?= random
+ACTIVITY ?= saif
+SYNTH_ARGS = --design $(DESIGN) $(if $(PERIOD),--period $(PERIOD)) $(foreach p,$(PARAM),--param $(p))
+SYNTH_ARGS += $(if $(filter 1,$(GATE_CLOCK)),--gate-clock) $(if $(SYNTH_RTL),--rtl-dir "$(SYNTH_RTL)")
+SYNTH_ARGS += $(foreach f,$(SRC),--src "$(f)")
 LAB09_RTL ?= $(CURDIR)/student/lab09/rtl
 LAB10_RTL ?= $(CURDIR)/student/lab10/rtl
-.PHONY: help doctor build sw-sim hw-sim compare view register course site site-check course-test test test-smoke memory-test coremark export export-views camera visual images gallery serve camera-test visual-test validate viewer-test perf-test registration-test lab09-init lab10-init lab09-check lab10-check ext-test ext-compare ext-unit-test
+.PHONY: help doctor build sw-sim hw-sim compare view register course site site-check course-test test test-smoke memory-test coremark export export-views camera visual images gallery serve camera-test visual-test validate viewer-test perf-test registration-test lab09-init lab10-init lab09-check lab10-check ext-test ext-compare ext-unit-test synth formal gatesim power synth-report eda-doctor synth-unit-test
 help:
 	@echo 'make doctor | sw-sim | hw-sim | compare | view | test | coremark | camera | visual | images | gallery | serve | export'
 	@echo 'APP=01_arithmetic..05_functions, 06_camera, 07_denoise, 08_cartoon, 09_ball, 10_performance or coremark'
@@ -120,6 +128,8 @@ help:
 	@echo 'CSR=1: optional software cycle/instret counters; COMMITS=1: full retired-instruction log; CLOCK_MHZ=100: assumed frequency'
 	@echo 'course: step-by-step English exercises; register SOURCE=my_main.c NAME=my-sum TITLE="My sum": verify and add to My applications'
 	@echo 'Labs 09-10: lab09-init | lab10-init [FORCE=1]; EXT=sw|xdot4|xacc; XACC_LATENCY=1..255; lab09-check | lab10-check; ext-compare [LATENCIES=1,2,4,8]'
+	@echo 'Labs 11-13: eda-doctor | synth | formal | gatesim | power | synth-report; DESIGN=dot4_mac|dot4_mac_latch|dot4_mac_loop|cpu|lab09|lab10'
+	@echo '  PERIOD=ns PARAM=PIPELINE=1 GATE_CLOCK=1 SRC=my.sv SYNTH_RTL=dir; formal: REF=file.sv NO_SVF=1; gatesim/power: STIMULUS=random|sparse|zero ACTIVITY=saif|vcd|vectorless TIME_BASED=1 TOGGLE_RATE=0.1'
 doctor:
 	$(PYTHON) lab.py doctor
 build:
@@ -192,3 +202,17 @@ ext-compare:
 	$(PYTHON) lab.py ext-compare $(ARGS) --latencies $(LATENCIES) --lab09-rtl "$(LAB09_RTL)" --lab10-rtl "$(LAB10_RTL)"
 ext-unit-test:
 	$(PYTHON) -m unittest discover -s tests -p 'test_extensions.py' -v
+eda-doctor:
+	$(PYTHON) synth/flow.py doctor
+synth:
+	$(PYTHON) synth/flow.py synth $(SYNTH_ARGS)
+formal:
+	$(PYTHON) synth/flow.py formal $(SYNTH_ARGS) $(foreach f,$(REF),--ref "$(f)") $(if $(filter 1,$(NO_SVF)),--no-svf)
+gatesim:
+	$(PYTHON) synth/flow.py sim $(SYNTH_ARGS) --stimulus $(STIMULUS) $(if $(CYCLES),--cycles $(CYCLES))
+power:
+	$(PYTHON) synth/flow.py power $(SYNTH_ARGS) --activity $(ACTIVITY) --stimulus $(STIMULUS) $(if $(filter 1,$(TIME_BASED)),--time-based) $(if $(TOGGLE_RATE),--toggle-rate $(TOGGLE_RATE))
+synth-report:
+	$(PYTHON) synth/flow.py report
+synth-unit-test:
+	$(PYTHON) -m unittest discover -s tests -p 'test_synth_flow.py' -v
