@@ -6,7 +6,8 @@ or completed at your own pace. Each unit ends with a small record of what you
 observed; those records become your final experiment report.
 
 Start with [Lab 01: Setup and baseline](01-setup.md). Labs 01–08 need no CPU RTL
-edits; Labs 09–10 (Part 2) extend a private copy of the CPU. The lab now uses the HY-RV **P1.F0.BP0.LS0.X1** core (`ant_j0`):
+edits; Labs 09–10 (Part 2) extend a private copy of the CPU; Labs 11–13 (Part 3)
+synthesize RTL to gates on the laboratory server. The lab now uses the HY-RV **P1.F0.BP0.LS0.X1** core (`ant_j0`):
 frontend preparation overlaps one backend execution IR, with a depth-zero link
 and a static branch predictor. The application/runtime and same-ELF comparison
 remain the same. [Read the current CPU overview](../core-overview.md).
@@ -63,6 +64,21 @@ instructions and the coprocessor interface.
 |---|---|---|---|
 | [09 — Add a custom instruction](09-custom-instruction.md) | What does one instruction in EX buy, and what does it cost? | `.insn`, Spike model, decode claim, new FU | Three TODOs, `lab09-check`, before/after table |
 | [10 — Extend through a coprocessor](10-coprocessor.md) | When does moving work beside the core pay for its handshake? | XIF-lite interface, private state, latency sweep | Four TODOs, `lab10-check`, `ext-compare` table |
+
+### Part 3 — From RTL to gates
+
+Labs 11–13 take RTL through logic synthesis with the Synopsys tools and the
+Synopsys SAED32 educational design kit, which the laboratory server provides
+(they are not part of this repository). They start from a small example design,
+`dot4_mac` (the Lab 09 dot product with an accumulator), and end with the lab CPU
+and your Lab 09/10 CPU. The [flow guide](../../synth/README.md) lists every command
+and output.
+
+| Unit | Question you will answer | Main tools | Record to keep |
+|---|---|---|---|
+| [11 — Synthesize and check](11-synthesis.md) | Is the netlist free of latches and loops, does it meet timing, and how large is it? | Design Compiler, timing/area reports, NAND2 gate equivalents | Area/slack table, latch and loop fixes, CPU comparison |
+| [12 — Prove the netlist](12-formality.md) | Does the netlist do exactly what the RTL does? | Formality, SVF guidance, failing-point analysis | Verification summaries, the changed line you found |
+| [13 — Estimate power](13-power.md) | How much power and energy per operation, and how much does it depend on the data? | Gate-level simulation, VCD/SAIF, PrimePower | Power and energy table, annotation report, clock-gating comparison |
 
 Each lesson has a goal, numbered procedure, expected observations, and a
 checkpoint. Treat the checkpoint as a stop sign: resolve a failed correctness

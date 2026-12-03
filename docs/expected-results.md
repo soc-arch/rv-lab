@@ -49,6 +49,9 @@ Linux 작업 환경에서 수행합니다.
 | [08](#lab-08) | 자신의 정답 검사와 두 backend 비교 PASS; 기준/변경 실험과 증거 패키지 보존 |
 | [09](#lab-09) | TODO 3개 완료 후 `dot=-105896` PASS; `lab09-check` 7/7 + 17/17; ROI 16,413 → 3,356 cycles (4.89×) |
 | [10](#lab-10) | TODO 4개 완료 후 PASS; `lab10-check` 16/16 + 17/17; `ext-compare` PASS, latency별 3,358 → 7,228 cycles |
+| [11](#lab-11) | `dot4_mac` @2.0 ns: 1.53 kGE, flip-flop 98, latch 0, loop 0, WNS ≥ 0; latch·loop 변형은 의도대로 `CHECK FAILED` |
+| [12](#lab-12) | `dot4_mac` 130 compare point `SUCCEEDED`; ECO 변형은 `FAILED` (`acc` 32 bit); CPU `SUCCEEDED` (unmatched 32 = x0) |
+| [13](#lab-13) | random 1.3150 mW, 2.630 pJ/연산, annotation 100%; sparse·zero·clock gating·pipeline 비교 |
 
 ## Lab 01
 
@@ -256,6 +259,102 @@ latency 1에서 XDOT4와 비깁니다. latency가 1 늘 때마다 정확히 258 
 Core에는 곱셈기가 추가되지 않고 XIF 제어만 늘어납니다. 대신 private state와 handshake
 cycle, 그리고 그 state를 누가 저장·복구할지라는 시스템 문제가 생깁니다. latch 0개,
 combinational loop 0개, Formality 등가 검증 통과는 Lab 09와 같습니다.
+
+## Lab 11
+
+[논리 합성과 합성 후 점검](course/11-synthesis.md). 실습 서버의 Design Compiler
+W-2024.09-SP3과 Synopsys SAED32 교육용 라이브러리(`saed32rvt`; setup·면적은
+SS 0.95 V 125 °C, hold는 FF 1.16 V −40 °C)로 얻은 값입니다. 1 GE = `NAND2X1_RVT`
+2.54144 μm². wire-load model을 쓰는 배치·배선 전 논리 합성 결과이며 signoff가 아닙니다.
+
+| 단계 | 명령 | 예상 결과 |
+| --- | --- | --- |
+| 2. 2.0 ns 합성 | `make synth` | 3,896.8 μm² = 1.53 kGE, flip-flop 98, latch 0, loop 0, setup WNS +0.002 ns, hold WNS +0.060 ns |
+| 3. 너무 빠른 clock | `make synth PERIOD=1.5` | WNS −0.386 ns, TNS −8.68 ns, 26개 endpoint 위반. netlist는 그래도 생성됨 |
+| 3. 주기 탐색 | `PERIOD=1.9`, `1.8`, `1.7` | WNS −0.003 / −0.063 / −0.193 ns, 면적 1.59 / 1.60 / 1.50 kGE. pipeline 없이 만족하는 가장 짧은 주기는 2.0 ns |
+| 4. pipeline | `make synth PARAM=PIPELINE=1 PERIOD=1.5` | 5,651.9 μm² = 2.22 kGE, flip-flop 164, WNS +0.001 ns |
+| 5. latch (의도된 실패) | `make synth DESIGN=dot4_mac_latch` | `CHECK FAILED: 32 latch(es) inferred from RTL, 32 in the netlist` |
+| 5. 수정본 | `make synth SRC=student/dot4_mac_latch_fixed.sv` | latch 0, flip-flop 98 |
+| 6. loop (의도된 실패) | `make synth DESIGN=dot4_mac_loop` | `CHECK FAILED`: RTL loop path 63개, netlist 82개, timing arc 32개 disable; WNS +0.708 ns |
+| 7. CPU | `make synth DESIGN=cpu` | 54,663 μm² = 21.51 kGE, flip-flop 2,137, WNS 0.000 ns; 가장 긴 경로는 `insn_pipe_r_reg[5]` → output port `drain_done_o` (출력 예산 30 %) |
+
+면적은 주기에 대해 단조롭지 않습니다. 1.9·1.8 ns에서는 빠른 셀과 buffer 때문에 약 4 %
+커지지만, 맞출 수 없는 1.7·1.5 ns에서는 오히려 작습니다. DC의 최적화는 heuristic이고,
+timing을 맞추지 못한 run의 면적은 비교 기준이 되지 못합니다.
+
+2.0 ns의 가장 긴 경로는 `a0_reg[31]`에서 곱셈기(full adder 사슬)와 덧셈 트리를 지나
+`acc_reg[16]`까지 1.85 ns이고, clock uncertainty 0.10 ns와 setup time 0.05 ns를 빼면
+slack이 0입니다. latch 변형은 `acc_next`를 만드는 `always_comb`에 마지막 `else`가 없어
+`acc` 32 bit마다 latch가 생깁니다. loop 변형은 `acc_sum` 식에서 `acc` 대신 `acc_next`를
+써서 생긴 combinational loop입니다. DC가 loop를 끊으려고 timing arc를 disable했기 때문에
+WNS가 정상 설계보다 좋아 보이며, 이 timing 값은 의미가 없습니다.
+
+| CPU @4.5 ns (교수자 풀이로 합성) | 면적 | 기본 대비 | flip-flop | WNS |
+| --- | ---: | ---: | ---: | ---: |
+| 기본 (`cpu`) | 21.51 kGE | — | 2,137 | 0.000 ns |
+| Lab 09 (XDOT4) | 22.28 kGE | +3.6% | 2,137 | 0.000 ns |
+| Lab 10 (XACC) | 22.95 kGE | +6.7% | 2,242 | 0.000 ns |
+
+Lab 10의 flip-flop 105개 증가는 coprocessor의 `acc`, 피연산자, latency counter와 상태입니다.
+자신의 풀이로 합성한 값은 조금 다를 수 있습니다.
+
+## Lab 12
+
+[Netlist가 RTL과 같음을 증명하기](course/12-formality.md). Formality W-2024.09-SP2.
+
+| 단계 | 명령 | 예상 결과 |
+| --- | --- | --- |
+| 1. 등가 검증 | `make formal` | `SUCCEEDED`, passing 130 (output port 32 + flip-flop 98), 몇 초 |
+| 2. SVF 없이 (의도된 관찰) | `make formal NO_SVF=1` | 2분 제한에서 중단: passing 102, unverified 28, `NOT PROVEN EQUIVALENT` |
+| 3. 변경된 RTL (의도된 실패) | `make formal REF=synth/designs/dot4_mac/bugs/dot4_mac_eco.sv` | 몇 초 안에 `FAILED`: failing 32 (`acc_reg` 전 bit), passing 90, compare point 122 |
+| 4. CPU | `make formal DESIGN=cpu` | `SUCCEEDED`, passing 2,381, unmatched 32 |
+| 4. Lab 09 / 10 CPU | `DESIGN=lab09`, `DESIGN=lab10` | `SUCCEEDED`, passing 2,381 / 2,486 |
+| 5. clock gating | `make formal GATE_CLOCK=1` | `SUCCEEDED`, passing 130, unmatched 2 (`LATCG`) |
+
+SVF가 없으면 unverified 28개는 `acc_reg[31:4]`입니다. cone에 곱셈기 4개와 덧셈 트리가
+있어 guidance 없이는 2분 안에 증명하지 못합니다. 3단계의 정답: 변경된 RTL에서는 lane 3이
+`b`의 byte 3 대신 byte 2(`b0[23:16]`)를 곱합니다. 그래서 `b0_reg[31:24]`는 아무것도
+구동하지 않아 compare point에서 빠지고(130 → 122), `analyze.rpt`는 `b0_reg[24]`…`[31]`을
+netlist의 cone에만 있는 입력으로 보고합니다. CPU의 unmatched 32개는 register file의
+`rf_reg[0]`, 즉 항상 0인 x0입니다. DC가 상수 register로 제거했고 Formality는 이를 상수
+(`LAT0X`)로 확인하므로 판정에 영향이 없습니다.
+
+## Lab 13
+
+[Gate-level 전력 추정](course/13-power.md). PrimePower W-2024.09-SP4
+(`saed32rvt_ss0p95v125c`), Verilator 5.028 zero-delay gate-level simulation,
+측정 구간 2,000 cycle @2.0 ns입니다.
+
+| 단계 | 명령 | 예상 결과 |
+| --- | --- | --- |
+| 1. gate-level simulation | `make gatesim` | RTL·gate checksum `0x9d4b5097` 일치 (final `acc` `0xfffdcb64`); VCD 5.0 MB, SAIF 0.2 MB. SAIF `DURATION 4000000`, `clk` TC 4,000 (cycle당 2회), `acc\[16\]` TC 239 (cycle당 0.12회), SP 0.53 |
+| 2. SAIF | `make power` | 1.3150 mW = internal 0.9018 + switching 0.2036 + leakage 0.2096 mW; annotation 1562/1562 (100%); 2.630 pJ/연산 |
+| 3. VCD | `make power ACTIVITY=vcd` | SAIF와 같은 1.3150 mW |
+| 3. vectorless | `make power ACTIVITY=vectorless` | 0.7103 mW (annotation 0%, 실제의 54 %); `TOGGLE_RATE=0.5`이면 1.0321 mW. 입력 추정을 올려도 실제의 78 %에 그침 |
+| 4. 시간 기반 | `make power ACTIVITY=vcd TIME_BASED=1` | 평균 1.3438 mW, peak 1.5810 mW (3,967 ns) |
+
+| Stimulus | Total (mW) | Internal | Switching | Leakage | 연산 | pJ/연산 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| random | 1.3150 | 0.9018 | 0.2036 | 0.2096 | 2,000 | 2.630 |
+| sparse | 0.6342 | 0.3879 | 0.0370 | 0.2092 | 258 | 9.832 |
+| zero | 0.4629 | 0.2779 | 0.0000 | 0.1850 | 2,000 | 0.926 |
+
+`zero`의 dynamic power는 clock을 받는 flip-flop 98개의 내부 전력입니다. leakage는 각 cell의
+입력 상태에 따라 다른데, `zero`에서는 datapath의 값이 한 상태로 고정되어 random일 때의
+평균과 다른(여기서는 더 낮은) leakage가 됩니다. `sparse`는 idle cycle에도 clock과 leakage 비용을 내므로
+연산당 에너지가 random의 약 3.7배입니다.
+
+| | 기본 | `GATE_CLOCK=1` |
+| --- | ---: | ---: |
+| 면적 | 3,896.8 μm² (1.53 kGE) | 3,301.6 μm² (1.30 kGE) |
+| 전력, sparse | 0.6342 mW (9.832 pJ/연산) | 0.3447 mW (−46%, 5.344 pJ/연산) |
+| 전력, random | 1.3150 mW (2.630 pJ/연산) | 1.2304 mW (−6%, 2.461 pJ/연산) |
+
+clock gating cell은 2개입니다. 하나는 `in_valid`로 `a0`/`b0` 64 bit를, 다른 하나는
+`acc` 32 bit를 gating합니다. enable mux가 사라지므로 면적도 줄어듭니다. random에서는
+거의 매 cycle enable이 1이라 절감이 작습니다. `PIPELINE=1` @1.5 ns는 2.2794 mW, 연산당
+3.42 pJ로 2.0 ns 설계(2.63 pJ)보다 연산당 에너지가 큽니다. flip-flop 66개가 늘고 clock이
+빨라졌기 때문입니다. 이 수치는 배선, clock tree, glitch를 포함하지 않습니다.
 
 ## 측정 환경과 재현
 

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 13 — Gate-level power from simulated activity (VCD and SAIF) · RV Lab</title>
+<style>
+:root{color-scheme:light;--ink:#203046;--muted:#59687a;--line:#dbe3eb;--blue:#17659a;--paper:#fff;--background:#f5f7fa;--accent:#e8f2fa;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--background);color:var(--ink);line-height:1.7}a{color:var(--blue);text-underline-offset:.18em}a:hover{color:#0b466f}a:focus-visible,button:focus-visible{outline:3px solid #d78917;outline-offset:3px}button{font:inherit}.skip{position:absolute;left:1rem;top:-5rem}.skip:focus{top:.5rem;background:white;padding:.5rem;z-index:3}.topbar{padding:1rem clamp(1rem,4vw,3rem);background:#17354b;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}.brand{color:white;text-decoration:none;font-size:1.1rem;font-weight:750;letter-spacing:.03em}.brand:hover{color:#d9eefc}.tagline{color:#cadce8;font-size:.88rem}.tools{display:flex;gap:1.2rem;flex-wrap:wrap}.tools a{color:#dfedf7;font-size:.9rem}.layout{max-width:1500px;margin:auto;display:grid;grid-template-columns:275px minmax(0,1fr);gap:2.3rem;padding:2rem}.sidebar{align-self:start;position:sticky;top:1.3rem;max-height:calc(100vh - 2.6rem);overflow:auto}.sidebar h2{font-size:.76rem;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);margin:0 0 .6rem .65rem}.lesson-nav{display:grid;gap:.3rem}.lesson-nav a{padding:.6rem .7rem;border-radius:.45rem;color:#40536b;font-size:.9rem;text-decoration:none;line-height:1.45}.lesson-nav a:hover{background:#e8edf3}.lesson-nav a[aria-current=page]{background:var(--accent);color:#105783;box-shadow:inset 3px 0 #2382ba;font-weight:650}.section-nav{display:grid;gap:.25rem;margin-top:1.8rem;border-top:1px solid var(--line);padding-top:1rem}.section-nav:empty{display:none}.section-nav a{font-size:.81rem;text-decoration:none;color:var(--muted);line-height:1.5;padding:.2rem .65rem}.section-nav a.level-3{padding-left:1.4rem}.content{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:.8rem;padding:clamp(1.2rem,3.5vw,3.4rem);box-shadow:0 4px 15px #17354b04}article{max-width:940px;margin:auto}h1,h2,h3,h4{line-height:1.25;scroll-margin-top:1.2rem}h1{font-size:clamp(1.7rem,3.3vw,2.65rem);letter-spacing:-.035em;margin:.1rem 0 1.25rem}h2{font-size:1.45rem;margin:2.5rem 0 .9rem;padding-top:.3rem}h3{font-size:1.12rem;margin:1.65rem 0 .65rem}p{margin:.8rem 0 1rem}ul,ol{padding-left:1.5rem}li{padding-left:.15rem;margin:.35rem 0}li p{margin:.3rem 0}li>.code-block{margin:.9rem 0}code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.87em;background:#eff3f7;border-radius:.25rem;padding:.13rem .3rem;overflow-wrap:anywhere}pre{margin:0;overflow-x:auto;padding:1rem 1.15rem;font-size:.88rem;line-height:1.6;tab-size:4;max-width:100%}pre code{background:transparent;padding:0;color:#e6eff7;font-size:inherit;overflow-wrap:normal}.code-block{margin:1.1rem 0 1.4rem;border-radius:.55rem;overflow:hidden;background:#142c40;max-width:100%}.code-toolbar{display:flex;justify-content:space-between;align-items:center;padding:.35rem .7rem .35rem 1rem;background:#203c52;color:#c9dce9;font-size:.75rem;min-height:2rem}.copy-code{border:1px solid #607a8e;border-radius:.25rem;background:none;color:#e6eff7;padding:.06rem .55rem;cursor:pointer;font-size:.73rem}.copy-code:hover{background:#31536d}article>pre{background:#142c40;color:#e6eff7;border-radius:.55rem}.table-scroll{overflow-x:auto;margin:1.2rem 0;max-width:100%;border:1px solid var(--line);border-radius:.45rem}table{border-collapse:collapse;min-width:100%;font-size:.9rem}th{text-align:left;background:#edf3f8;font-weight:650}th,td{padding:.65rem .8rem;vertical-align:top;border-bottom:1px solid var(--line);min-width:110px}tr:last-child td{border-bottom:0}blockquote{margin:1.25rem 0;padding:.5rem 1.2rem;border-left:4px solid #73a6c6;background:#f0f6fa;color:#36536b}blockquote p{margin:.5rem 0}img{max-width:100%;height:auto}hr{margin:2rem 0;border:0;border-top:1px solid var(--line)}.unavailable{color:var(--muted)}.unavailable small{font-size:.75em}.pager{display:flex;justify-content:space-between;gap:1rem;border-top:1px solid var(--line);margin-top:3rem;padding-top:1.5rem}.pager a{flex:1;border:1px solid var(--line);border-radius:.45rem;padding:.8rem 1rem;text-decoration:none;font-size:.9rem}.pager a:hover{background:var(--accent)}.pager small{display:block;color:var(--muted);font-size:.75rem}.source-note{margin-top:2rem;font-size:.72rem;color:var(--muted);overflow-wrap:anywhere}.source-note code{font-size:1em}
+@media(max-width:850px){.layout{grid-template-columns:1fr;padding:1rem;gap:1rem}.sidebar{position:static;max-height:none}.lesson-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:.2rem}.section-nav{display:none}.sidebar h2{margin-top:.3rem}.content{padding:1.25rem}.tagline{display:none}.pager{flex-wrap:wrap}.pager a{flex-basis:200px}}
+@media(max-width:440px){.layout{padding:.65rem}.lesson-nav a{font-size:.78rem;padding:.45rem .55rem}.content{padding:1rem}.topbar{padding:.85rem 1rem}.tools{gap:.9rem}.tools a{font-size:.8rem}h1{font-size:1.7rem}th,td{padding:.55rem}pre{font-size:.76rem}.table-scroll{font-size:.8rem}}
+@media print{body{background:white}.topbar,.sidebar,.pager,.copy-code{display:none}.layout{display:block;padding:0}.content{border:0;box-shadow:none;padding:0}pre,pre code{white-space:pre-wrap;color:#172e43}.code-block,.code-toolbar{background:#edf2f5;color:#172e43}a{color:inherit}h2,h3{break-after:avoid}.code-block,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<header class="topbar"><a class="brand" href="index.html">RV LAB <span class="tagline">/ C → instructions → RTL</span></a><nav class="tools" aria-label="Experiment results"><a href="https://github.com/soc-arch/rv-lab">GitHub</a></nav></header>
+<div class="layout">
+<aside class="sidebar"><h2>Course guide</h2><nav class="lesson-nav" aria-label="Course lessons"><a href="index.html">RV Lab practical exercises</a>
+<a href="01-setup.html">Lab 01 — Setup and baseline</a>
+<a href="02-first-main.html">Lab 02 — Your first main</a>
+<a href="03-debugging.html">Lab 03 — Find a wrong result</a>
+<a href="04-cycle-viewer.html">Lab 04 — Register and inspect your application</a>
+<a href="05-performance.html">Lab 05 — Measure an improvement</a>
+<a href="06-memory.html">Lab 06 — Change memory timing</a>
+<a href="07-images.html">Lab 07 — Process an image</a>
+<a href="08-project.html">Lab 08 — A reproducible project</a>
+<a href="09-custom-instruction.html">Lab 09 — Add a custom instruction</a>
+<a href="10-coprocessor.html">Lab 10 — Extend the CPU through a coprocessor interface</a>
+<a href="11-synthesis.html">Lab 11 — Logic synthesis and the checks after it</a>
+<a href="12-formality.html">Lab 12 — Prove the netlist equals the RTL (Formality)</a>
+<a href="13-power.html" aria-current="page">Lab 13 — Gate-level power from simulated activity (VCD and SAIF)</a></nav><nav class="section-nav" aria-label="On this page"><a class="level-2" href="#background-where-the-power-goes-and-where-activity-comes-from">Background: where the power goes, and where activity comes from</a><a class="level-3" href="#p1-three-components">P1. Three components</a><a class="level-3" href="#p2-switching-activity-is-the-unknown">P2. Switching activity is the unknown</a><a class="level-3" href="#p3-where-activity-can-come-from">P3. Where activity can come from</a><a class="level-3" href="#p4-vcd-and-saif">P4. VCD and SAIF</a><a class="level-3" href="#p5-annotation">P5. Annotation</a><a class="level-3" href="#p6-averaged-and-time-based-power">P6. Averaged and time-based power</a><a class="level-3" href="#p7-the-gate-level-simulation-in-this-lab">P7. The gate-level simulation in this lab</a><a class="level-3" href="#p8-energy-per-operation">P8. Energy per operation</a><a class="level-3" href="#p9-limits-of-these-numbers">P9. Limits of these numbers</a><a class="level-2" href="#procedure">Procedure</a><a class="level-2" href="#1-simulate-the-netlist">1. Simulate the netlist</a><a class="level-2" href="#2-power-from-the-saif">2. Power from the SAIF</a><a class="level-2" href="#3-vcd-and-vectorless">3. VCD and vectorless</a><a class="level-2" href="#4-power-over-time">4. Power over time</a><a class="level-2" href="#5-data-decides-the-power">5. Data decides the power</a><a class="level-2" href="#6-clock-gating">6. Clock gating</a><a class="level-2" href="#7-optional-faster-is-not-free">7. (Optional) Faster is not free</a><a class="level-2" href="#checkpoint">Checkpoint</a></nav></aside>
+<main class="content" id="main"><article><h1 id="lab-13-gate-level-power-from-simulated-activity-vcd-and-saif">Lab 13 — Gate-level power from simulated activity (VCD and SAIF)</h1>
+<p><strong>Goal:</strong> Estimate the power of the synthesized netlist with Synopsys PrimePower, using switching activity from a gate-level simulation (VCD and SAIF annotation). See how strongly power depends on the data, and what clock gating saves. <strong>Prerequisite:</strong> Lab 11 section 2 (<code>dot4_mac_2ns</code>); Lab 12 section 1 is recommended. Lab server account. <strong>Keep:</strong> The power and energy table of sections 2–6, one annotation report, and the answers to the checkpoint.</p>
+<p><strong>Reference:</strong> <a href="references/docs/expected-results.html#lab-13">Expected result</a> · <a href="references/synth/README.html">Flow files</a>. Run the exercise yourself and record your own results.</p>
+<h2 id="background-where-the-power-goes-and-where-activity-comes-from">Background: where the power goes, and where activity comes from</h2>
+<p>Read this section first. The procedure refers back to it by number (P1–P9).</p>
+<h3 id="p1-three-components">P1. Three components</h3>
+<p>PrimePower reports the power of every cell in three parts:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Component</th><th scope="col">Physical cause</th><th scope="col">Depends on</th></tr></thead><tbody><tr><td><strong>Switching</strong> (net) power</td><td>Charging and discharging the capacitance of the nets and pins a cell drives: ½·C·V² per transition</td><td>Toggle rate × load capacitance × V²</td></tr><tr><td><strong>Internal</strong> power</td><td>Inside the cell: short-circuit current during a transition, and internal nodes</td><td>Toggle rate × input transition time; the Liberty power tables</td></tr><tr><td><strong>Leakage</strong> power</td><td>Current through transistors that are off</td><td>Cell type, voltage, temperature, and the logic state of its inputs; not on toggling</td></tr></tbody></table></div>
+<p>Switching and internal power together are <em>dynamic</em> power: zero if nothing toggles. Each transition of a node with capacitance <code>C</code> costs <code>½ · C · V²</code>, so its switching power is <code>½ · α · C · V² · f</code>, where <code>f</code> is the clock frequency and <code>α</code> the activity factor: transitions of the node per clock cycle. A clock has <code>α = 2</code> (it rises and falls every cycle); a data bit that changes in one cycle out of ten has <code>α = 0.1</code>.</p>
+<p>PrimePower groups the cells as <code>clock_network</code>, <code>register</code>, <code>combinational</code>, and so on. Here the clock network is ideal (no clock-tree buffers yet), so its row holds only the power of the flip-flops&#x27; clock pins. After clock-tree synthesis it would be much larger.</p>
+<h3 id="p2-switching-activity-is-the-unknown">P2. Switching activity is the unknown</h3>
+<p>Everything else comes from the netlist and the library. Activity comes from what the design is doing. Two numbers describe it for each net:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col"></th><th scope="col">Definition</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Toggle rate (TR)</td><td>Transitions per unit time</td><td>A clock at 500 MHz: 1 toggle/ns</td></tr><tr><td>Static probability (SP)</td><td>Fraction of time the net is 1</td><td>A clock: 0.5</td></tr></tbody></table></div>
+<p>A multiplier fed with random data toggles on almost every cycle. The same multiplier fed with zeros does not toggle at all. A power number without a statement of the activity behind it means little.</p>
+<h3 id="p3-where-activity-can-come-from">P3. Where activity can come from</h3>
+<div class="table-scroll"><table><thead><tr><th scope="col">Source</th><th scope="col">How</th><th scope="col">Accuracy</th><th scope="col">Used in this lab</th></tr></thead><tbody><tr><td><strong>Vectorless</strong></td><td>Assume a toggle rate and probability at the inputs; the tool propagates them through the logic</td><td>Rough. Propagation through registers and correlated signals is a guess.</td><td>Section 3, as a contrast</td></tr><tr><td>RTL simulation</td><td>SAIF from the RTL; registers mapped to the netlist by name</td><td>Registers exact; combinational nets propagated</td><td>No</td></tr><tr><td><strong>Gate-level simulation</strong></td><td>VCD or SAIF of every net of the netlist</td><td>Best before layout (zero-delay: see P7)</td><td>Yes</td></tr></tbody></table></div>
+<h3 id="p4-vcd-and-saif">P4. VCD and SAIF</h3>
+<p>Both files come from the same simulation:</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code>VCD (value change dump): every change of every net, with a time stamp (format)
+  #36000              &lt;- time (ps)
+  1%                  &lt;- net with id &#x27;%&#x27; becomes 1
+  b1011... &#x27;          &lt;- a bus value
+SAIF (switching activity interchange format): per net, totals over the window
+  (DURATION 4000000)  &lt;- window length (ps): 2,000 cycles of 2 ns
+  (acc\[16\]
+    (T0 1868000) (T1 2132000) (TX 0)    &lt;- time at 0, at 1, unknown
+    (TC 239) (IG 0)                     &lt;- toggle count, glitch count
+  )</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th scope="col"></th><th scope="col">VCD</th><th scope="col">SAIF</th></tr></thead><tbody><tr><td>Size (2,000 cycles of <code>dot4_mac</code>)</td><td>about 5 MB</td><td>about 0.2 MB</td></tr><tr><td>Averaged power</td><td>Yes</td><td>Yes</td></tr><tr><td>Power over time, peaks</td><td>Yes</td><td>No: there is no time information</td></tr></tbody></table></div>
+<p><code>vcd2saif</code> turns a VCD into a SAIF. For averaged power the two give the same answer.</p>
+<h3 id="p5-annotation">P5. Annotation</h3>
+<p>The simulation saw the netlist inside a testbench. In the VCD the netlist&#x27;s nets are under <code>TOP/tb_dot4_mac/dut</code>. <code>read_vcd -strip_path TOP/tb_dot4_mac/dut</code> (or <code>read_saif</code>) removes that prefix so the names match the netlist. Every net that matches is <em>annotated</em>. Every other net gets a propagated or default activity. <code>reports/annotation.rpt</code> gives the counts. This lab&#x27;s flow should annotate 100 % of the nets. If it annotated much less, the strip path or the names would be wrong, and the result would be mostly a vectorless guess.</p>
+<h3 id="p6-averaged-and-time-based-power">P6. Averaged and time-based power</h3>
+<p><em>Averaged</em> mode gives one number per cell over the whole activity window. <em>Time-based</em> mode (VCD only) computes power at every time step and reports the <strong>peak</strong>. The power-supply network and the voltage drop across it are designed for the peak, not the average. The flow samples the total power once per clock cycle and writes it to <code>results/power_wave.csv</code>.</p>
+<h3 id="p7-the-gate-level-simulation-in-this-lab">P7. The gate-level simulation in this lab</h3>
+<p>The SAED32 kit has no simulation models for its cells, so <code>synth/tools/lib2v.py</code> generates them from the Liberty file: every cell&#x27;s <code>function</code>, flip-flop and latch definition becomes a few lines of Verilog. <code>make gatesim</code> then builds two Verilator simulators from the same testbench (<code>synth/designs/dot4_mac/tb_dot4_mac.sv</code>). One uses the RTL, the other the netlist. It runs both and compares the final <code>acc</code> and a checksum of <code>acc</code> over every cycle (a rotating XOR), so the gate-level run is also a functional check of the netlist.</p>
+<p>The models are <strong>zero-delay</strong> and two-state. Every net changes at most once per clock edge, so glitches (and the power they cost) are not counted. Simulating with cell delays (SDF) would need an event-driven simulator. The VCD is written with real time stamps at the synthesis clock period: PrimePower turns toggle counts into rates with them. The file covers only the measurement window, after reset and warm-up.</p>
+<p>The testbench has three stimuli (<code>STIMULUS=</code>):</p>
+<div class="table-scroll"><table><thead><tr><th scope="col">Stimulus</th><th scope="col">Inputs</th></tr></thead><tbody><tr><td><code>random</code></td><td>A new random operand pair every cycle (the worst case for the datapath)</td></tr><tr><td><code>sparse</code></td><td>A new pair on about 1 cycle in 8; otherwise <code>in_valid=0</code> and the inputs hold</td></tr><tr><td><code>zero</code></td><td><code>in_valid=1</code> every cycle, but all operands are 0</td></tr></tbody></table></div>
+<h3 id="p8-energy-per-operation">P8. Energy per operation</h3>
+<p>Power alone hides how much work was done. The flow also prints <code>energy = power × window time</code> and divides it by the number of operations (input pairs accepted) in the window. An idle cycle still costs energy: the clock pins of all flip-flops toggle, and leakage never stops. <strong>Clock gating</strong> removes the first part: an integrated clock-gating cell (a latch and an AND gate, <code>CGLPPRX2_RVT</code>) stops the clock of a register group while its enable is 0. DC inserts them for registers that load only under an enable (<code>GATE_CLOCK=1</code>).</p>
+<h3 id="p9-limits-of-these-numbers">P9. Limits of these numbers</h3>
+<p>No wires (a wire-load model guesses their capacitance), an ideal clock (no clock-tree power), zero-delay activity (no glitch power), and one corner (slow-slow at 125 °C, which makes leakage large). Use them to compare designs and workloads under the same assumptions. They are not the power of a chip.</p>
+<p>The power scripts are in <code>synth/scripts/pt/</code>: <code>1_setup</code> (power analysis mode, libraries), <code>2_read</code> (netlist, link, DC&#x27;s SDC for the clock), <code>3_activity</code> (vectorless, VCD or SAIF), <code>4_power</code> (<code>update_power</code>, reports, summary). By hand: <code>cd</code> into the run&#x27;s <code>power/&lt;case&gt;</code> directory, start <code>pt_shell</code>, <code>source config.tcl</code>, then each step.</p>
+<h2 id="procedure">Procedure</h2>
+<h2 id="1-simulate-the-netlist">1. Simulate the netlist</h2>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make gatesim                     # STIMULUS=random, 2,000 cycles</code></pre></div>
+<p>The first run generates the cell models and builds both simulators (about a minute):</p>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code>== dot4_mac_2ns/sim/random
+  stimulus random: 2000 cycles at 2.0 ns, 2000 operations
+  RTL  final acc 0xfffdcb64  checksum 0x9d4b5097
+  gate final acc 0xfffdcb64  checksum 0x9d4b5097
+  gate-level simulation MATCHES the RTL (final acc and checksum of every cycle)
+  activity: .../sim/random/gate.vcd (5.0 MB), .../sim/random/gate.saif (0.2 MB)</code></pre></div>
+<p>Open <code>gate.saif</code> and find the entries of <code>acc\[16\]</code> and of <code>clk</code>. Check that <code>T0 + T1 + TX</code> equals <code>DURATION</code>, and compare the clock&#x27;s <code>TC</code> with the number of cycles. What toggle rate (toggles per cycle) does <code>acc\[16\]</code> have, and what static probability?</p>
+<h2 id="2-power-from-the-saif">2. Power from the SAIF</h2>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make power                       # ACTIVITY=saif, STIMULUS=random</code></pre></div>
+<div class="code-block"><div class="code-toolbar"><span>text</span><button type="button" class="copy-code">Copy</button></div><pre><code>== dot4_mac_2ns/power/saif_random
+  total 1.3150 mW = internal 0.9018 + switching 0.2036 + leakage 0.2096 mW
+  annotated from simulation: 1562 of 1562 nets (100.00%)
+  energy over the window 5260.0 pJ (2000 cycles), 2.630 pJ per operation (2000 operations)</code></pre></div>
+<p>In <code>build/synth/dot4_mac_2ns/power/saif_random/reports/</code>:</p>
+<ol><li><p><code>power.rpt</code>: what share is <code>clock_network</code>, <code>register</code>, <code>combinational</code>?</p></li><li><p><code>power_cells.rpt</code>: which cells use the most? Why are they flip-flops?</p></li><li><p><code>annotation.rpt</code>: confirm the 100 %.</p></li></ol>
+<h2 id="3-vcd-and-vectorless">3. VCD and vectorless</h2>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make power ACTIVITY=vcd
+make power ACTIVITY=vectorless</code></pre></div>
+<p>The VCD gives the same total as the SAIF. Why? The vectorless run assumes every input toggles in 10 % of the cycles and gives about half of the real number. Which assumption is wrong for the <code>random</code> stimulus? Guess again with <code>make power ACTIVITY=vectorless TOGGLE_RATE=0.5</code> (the run is <code>power/vectorless_tr0.5</code>). Does a better guess at the inputs fix everything?</p>
+<h2 id="4-power-over-time">4. Power over time</h2>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make power ACTIVITY=vcd TIME_BASED=1</code></pre></div>
+<p>The summary adds the peak (about 1.58 mW, against an average of about 1.34 mW). <code>results/power_wave.csv</code> has one sample per clock cycle. Plot it with any spreadsheet. Is the power flat? Where is the peak?</p>
+<p>The average here is about 2 % above the 1.3150 mW of section 2, all of it internal power. Averaged mode computes each cell from the average toggle rate and static probability of its nets. Time-based mode evaluates every transition with the actual states of the other pins at that moment. Where a cell&#x27;s internal power depends on those states, the two methods differ slightly.</p>
+<h2 id="5-data-decides-the-power">5. Data decides the power</h2>
+<p>Repeat sections 1–2 with the other stimuli:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make gatesim STIMULUS=sparse &amp;&amp; make power STIMULUS=sparse
+make gatesim STIMULUS=zero   &amp;&amp; make power STIMULUS=zero</code></pre></div>
+<div class="table-scroll"><table><thead><tr><th scope="col">Stimulus</th><th scope="col">Total (mW)</th><th scope="col">Internal</th><th scope="col">Switching</th><th scope="col">Leakage</th><th scope="col">Operations</th><th scope="col">pJ per operation</th></tr></thead><tbody><tr><td>random</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>sparse</td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>zero</td><td></td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<p>Explain the <code>zero</code> row: where does its dynamic power come from, and why is even its leakage lower? Explain also why <code>sparse</code> costs several times more energy per operation than <code>random</code>.</p>
+<h2 id="6-clock-gating">6. Clock gating</h2>
+<p>Synthesize, prove and measure a clock-gated version:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make synth  GATE_CLOCK=1
+make formal GATE_CLOCK=1
+make gatesim GATE_CLOCK=1 STIMULUS=sparse &amp;&amp; make power GATE_CLOCK=1 STIMULUS=sparse
+make gatesim GATE_CLOCK=1 STIMULUS=random &amp;&amp; make power GATE_CLOCK=1 STIMULUS=random</code></pre></div>
+<p>Find the clock-gating cells in <code>build/synth/dot4_mac_cg_2ns/dc/results/design.v</code> (<code>CGLPP</code>). Which registers does each one gate? Complete the comparison:</p>
+<div class="table-scroll"><table><thead><tr><th scope="col"></th><th scope="col">No gating</th><th scope="col"><code>GATE_CLOCK=1</code></th></tr></thead><tbody><tr><td>Area (μm²)</td><td></td><td></td></tr><tr><td>Power, sparse (mW)</td><td></td><td></td></tr><tr><td>Power, random (mW)</td><td></td><td></td></tr></tbody></table></div>
+<p>Why does clock gating save much more for <code>sparse</code> than for <code>random</code>? Why is the gated design also smaller?</p>
+<h2 id="7-optional-faster-is-not-free">7. (Optional) Faster is not free</h2>
+<p>Measure the pipelined design of Lab 11 section 4 at its own clock:</p>
+<div class="code-block"><div class="code-toolbar"><span>bash</span><button type="button" class="copy-code">Copy</button></div><pre><code>make gatesim PARAM=PIPELINE=1 PERIOD=1.5 &amp;&amp; make power PARAM=PIPELINE=1 PERIOD=1.5</code></pre></div>
+<p>Compare its energy per operation with <code>dot4_mac</code> at 2.0 ns. Which costs less energy for the same 2,000 operations, and why?</p>
+<h2 id="checkpoint">Checkpoint</h2>
+<ul><li><p>Give power and energy per operation for the three stimuli, with the activity source and annotation percentage you used.</p></li><li><p>Explain the difference between the SAIF/VCD result and the vectorless result.</p></li><li><p>Give the average and peak power of section 4, and why the peak matters.</p></li><li><p>State the clock-gating saving for <code>sparse</code> and <code>random</code>, with your explanation.</p></li><li><p>Name two effects these numbers leave out (P9) and whether each would raise or lower the real power.</p></li></ul><nav class="pager" aria-label="Lesson sequence"><a href="12-formality.html"><small>Previous</small>Lab 12 — Prove the netlist equals the RTL (Formality)</a></nav><p class="source-note">Source: <code>docs/course/13-power.md</code>. This manual also works offline. Measurements appear only after you run the experiments.</p></article></main>
+</div>
+<script>
+document.querySelectorAll('.copy-code').forEach(button=>button.addEventListener('click',async()=>{
+  const code=button.closest('.code-block').querySelector('code');
+  let copied=false;
+  if(navigator.clipboard&&window.isSecureContext){
+    try{await navigator.clipboard.writeText(code.textContent);copied=true;}catch(_){}
+  }
+  if(!copied){
+    const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
+    try{copied=document.execCommand('copy');}catch(_){}
+    if(copied)selection.removeAllRanges();
+  }
+  button.textContent=copied?'Copied':'Press Ctrl+C';
+  setTimeout(()=>button.textContent='Copy',1800);
+}));
+</script>
+</body>
+</html>
